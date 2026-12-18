@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Birds STUDIO — 팀 벌즈 공식 게임 포털</title>
+    <!-- 황금 B 파비콘 -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23fff6b7'/><stop offset='0.5' stop-color='%23ffcf24'/><stop offset='1' stop-color='%23b56e12'/></linearGradient></defs><rect width='64' height='64' rx='14' fill='%230d0b08'/><rect x='3' y='3' width='58' height='58' rx='12' fill='none' stroke='url(%23g)' stroke-width='3.5'/><text x='32' y='45' text-anchor='middle' font-family='Georgia,serif' font-weight='bold' font-size='40' fill='url(%23g)'>B</text></svg>">
+    <style>
+        :root {
+            --bg-main: #08090d;
+            --bg-card: #12151f;
+            --gold-light: #fff3b0;
+            --gold-mid: #f1c40f;
+            --gold-deep: #c98a12;
+            --cyan: #00e5ff;
+            --text-main: #f4f6fa;
+            --text-sub: #a5b1c2;
+            --border-gold: rgba(241, 196, 15, 0.35);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background: radial-gradient(circle at 50% 0%, #1d160c 0%, #090b12 52%, #05060a 100%);
+            color: var(--text-main);
+            font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* 배경 은은한 금빛 파티클 캔버스 */
+        #bgCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* 상단 네비게이션 바 */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 28px;
+            background: rgba(8, 9, 14, 0.82);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(241, 196, 15, 0.22);
+        }
+
+        /* 왼쪽 위 황금 B 마크 버튼 */
+        .gold-b-btn {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: linear-gradient(145deg, rgba(241, 196, 15, 0.14), rgba(18, 15, 10, 0.92));
+            border: 2px solid var(--gold-mid);
+            border-radius: 14px;
+            padding: 6px 16px 6px 8px;
+            cursor: pointer;
+            color: var(--text-main);
+            transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+            box-shadow: 0 0 18px rgba(241, 196, 15, 0.25);
+        }
+        .gold-b-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 28px rgba(241, 196, 15, 0.55);
+            border-color: var(--gold-light);
+        }
+        .gold-b-emblem {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #2b1e0a, #110c05);
+            border: 2px solid var(--gold-mid);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Georgia', serif;
+            font-size: 1.75rem;
+            font-weight: 900;
+            background-clip: padding-box;
+            position: relative;
+            box-shadow: inset 0 0 12px rgba(241, 196, 15, 0.35);
+        }
+        .gold-b-emblem span {
+            background: linear-gradient(180deg, #fffbe0 0%, #ffcf24 55%, #b8730f 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 12px rgba(241, 196, 15, 0.45);
+        }
+        .gold-b-label {
+            text-align: left;
+            line-height: 1.2;
+        }
+        .gold-b-label strong {
+            display: block;
+            font-family: 'Georgia', serif;
+            font-size: 1.05rem;
+            color: var(--gold-light);
+            letter-spacing: 0.5px;
+        }
+        .gold-b-label small {
+            font-size: 0.74rem;
+            color: var(--gold-mid);
+            font-weight: bold;
+        }
+
+        .header-quick {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        .nav-pill {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: var(--text-sub);
+            padding: 8px 14px;
+            border-radius: 999px;
+            font-size: 0.88rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .nav-pill:hover {
+            color: var(--gold-light);
+            border-color: var(--gold-mid);
+            background: rgba(241, 196, 15, 0.12);
+        }
+
+        /* 메인 컨테이너 */
+        main {
+            position: relative;
+            z-index: 2;
+            flex: 1;
+            width: 100%;
+            max-width: 1140px;
+            margin: 0 auto;
+            padding: 46px 24px 64px;
+        }
+
+        /* 히어로 타이틀 */
+        .hero {
+            text-align: center;
+            margin-bottom: 44px;
+        }
+        .hero-badge {
+            display: inline-block;
+            padding: 5px 14px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 800;
+            letter-spacing: 1.4px;
+            color: var(--gold-light);
+            background: rgba(241, 196, 15, 0.12);
+            border: 1px solid var(--border-gold);
+            margin-bottom: 14px;
+        }
+        .hero h1 {
+            font-family: 'Georgia', serif;
+            font-size: clamp(2.4rem, 5vw, 3.8rem);
+            background: linear-gradient(90deg, #fff5b8, #f1c40f, #e67e22, #fff5b8);
+            background-size: 220% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 32px rgba(241, 196, 15, 0.25);
+            margin-bottom: 12px;
+            animation: shimmer 6s linear infinite;
+        }
+        @keyframes shimmer {
+            to { background-position: 220% center; }
+        }
+        .hero p {
+            color: var(--text-sub);
+            font-size: 1.05rem;
+            line-height: 1.65;
+            max-width: 660px;
+            margin: 0 auto;
+            word-break: keep-all;
+        }
+
+        /* 섹션 제목 */
+        .section-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .section-head h2 {
+            font-size: 1.35rem;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .section-head span {
+            font-size: 0.88rem;
+            color: var(--text-sub);
+        }
+
+        /* 중앙 게임 카드 그리드 */
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+            gap: 24px;
+        }
+        @media (max-width: 820px) {
+            .games-grid { grid-template-columns: 1fr; }
+            header { padding: 12px 16px; }
+            .header-quick { display: none; }
+        }
+
+        .game-card {
+            background: linear-gradient(180deg, rgba(22, 26, 38, 0.94), rgba(12, 14, 22, 0.98));
+            border-radius: 20px;
+            border: 2px solid rgba(241, 196, 15, 0.35);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
+            transition: transform 0.25s, box-shadow 0.25s, border-color 0.25s;
+            position: relative;
+        }
+        .game-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--gold-mid);
+            box-shadow: 0 20px 46px rgba(241, 196, 15, 0.16);
+        }
+        .game-card.upcoming {
+            border-color: rgba(0, 229, 255, 0.38);
+        }
+        .game-card.upcoming:hover {
+            border-color: var(--cyan);
+            box-shadow: 0 20px 46px rgba(0, 229, 255, 0.18);
+        }
+
+        /* 카드 상단 비주얼 배너 */
+        .card-banner {
+            height: 175px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            padding: 16px;
+        }
+        .banner-fps {
+            background: radial-gradient(circle at 30% 30%, #4b2d12 0%, #1c120a 58%, #0e0b0a 100%);
+            border-bottom: 1px solid rgba(241, 196, 15, 0.25);
+        }
+        .banner-racing {
+            background: radial-gradient(circle at 70% 25%, #0c3556 0%, #13112b 58%, #090814 100%);
+            border-bottom: 1px solid rgba(0, 229, 255, 0.28);
+        }
+        .game-card.strategy {
+            border-color: rgba(46, 204, 113, 0.42);
+        }
+        .game-card.strategy:hover {
+            border-color: #2ecc71;
+            box-shadow: 0 20px 46px rgba(46, 204, 113, 0.2);
+        }
+        .banner-strategy {
+            background: radial-gradient(circle at 50% 28%, #0f4c5c 0%, #0b2436 56%, #07101c 100%);
+            border-bottom: 1px solid rgba(46, 204, 113, 0.32);
+        }
+        .banner-strategy .banner-icon {
+            filter: drop-shadow(0 0 18px rgba(46, 204, 113, 0.55));
+        }
+        .strategy .card-genre {
+            color: #55efc4;
+        }
+        .strategy .dev-credit {
+            border-left-color: #2ecc71;
+        }
+        .banner-speedlines {
+            position: absolute;
+            inset: 0;
+            background: repeating-linear-gradient(
+                -22deg,
+                transparent 0px,
+                transparent 24px,
+                rgba(0, 229, 255, 0.07) 24px,
+                rgba(0, 229, 255, 0.07) 27px
+            );
+            pointer-events: none;
+        }
+        .status-chip {
+            position: absolute;
+            top: 14px;
+            left: 14px;
+            font-size: 0.76rem;
+            font-weight: 900;
+            padding: 4px 10px;
+            border-radius: 999px;
+            letter-spacing: 0.5px;
+        }
+        .chip-live {
+            background: rgba(46, 204, 113, 0.2);
+            border: 1px solid #2ecc71;
+            color: #55efc4;
+        }
+        .chip-soon {
+            background: rgba(0, 229, 255, 0.16);
+            border: 1px solid var(--cyan);
+            color: #74f0ff;
+        }
+        .banner-icon {
+            font-size: 3.6rem;
+            line-height: 1;
+            margin-bottom: 8px;
+            filter: drop-shadow(0 0 16px rgba(241, 196, 15, 0.45));
+        }
+        .banner-racing .banner-icon {
+            filter: drop-shadow(0 0 18px rgba(0, 229, 255, 0.55));
+        }
+        .banner-sub {
+            font-size: 0.85rem;
+            font-weight: bold;
+            letter-spacing: 2px;
+            color: rgba(255, 255, 255, 0.72);
+            text-transform: uppercase;
+        }
+
+        /* 카드 본문 */
+        .card-body {
+            padding: 22px 24px 24px;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            gap: 12px;
+        }
+        .card-title-row {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .card-title {
+            font-size: 1.55rem;
+            font-weight: 900;
+            color: #fff;
+        }
+        .card-genre {
+            font-size: 0.8rem;
+            color: var(--gold-mid);
+            font-weight: bold;
+        }
+        .upcoming .card-genre {
+            color: var(--cyan);
+        }
+
+        .card-desc {
+            color: #c8d2e0;
+            font-size: 0.96rem;
+            line-height: 1.65;
+            word-break: keep-all;
+            flex: 1;
+        }
+
+        .tag-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+        }
+        .tag {
+            font-size: 0.78rem;
+            padding: 4px 10px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #d6dfeb;
+            font-weight: bold;
+        }
+
+        .dev-credit {
+            background: rgba(0, 0, 0, 0.38);
+            border-left: 3px solid var(--gold-mid);
+            border-radius: 8px;
+            padding: 10px 12px;
+            font-size: 0.88rem;
+            color: #e4ebf5;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+        .upcoming .dev-credit {
+            border-left-color: var(--cyan);
+        }
+        .dev-credit span.role {
+            font-size: 0.76rem;
+            color: var(--text-sub);
+        }
+
+        .url-preview {
+            font-family: monospace;
+            font-size: 0.82rem;
+            color: #8bb8e8;
+            background: rgba(0, 0, 0, 0.45);
+            padding: 8px 10px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            word-break: break-all;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 4px;
+        }
+        .btn-play {
+            flex: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+            background: linear-gradient(135deg, #f39c12, #ffdf22);
+            color: #1a1004;
+            font-weight: 900;
+            font-size: 1.04rem;
+            padding: 13px 16px;
+            border-radius: 12px;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #a36606;
+            transition: transform 0.15s, filter 0.15s;
+        }
+        .btn-play:hover {
+            filter: brightness(1.08);
+            transform: translateY(-2px);
+        }
+        .btn-play:active {
+            transform: translateY(2px);
+        }
+        .btn-copy {
+            background: rgba(255, 255, 255, 0.08);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            padding: 0 14px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.15s;
+            white-space: nowrap;
+        }
+        .btn-copy:hover {
+            background: rgba(241, 196, 15, 0.18);
+            border-color: var(--gold-mid);
+            color: var(--gold-light);
+        }
+        .btn-soon {
+            flex: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: linear-gradient(135deg, rgba(0, 229, 255, 0.14), rgba(45, 52, 70, 0.8));
+            color: #8aefff;
+            border: 1.5px dashed var(--cyan);
+            font-weight: 900;
+            font-size: 1rem;
+            padding: 13px 16px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-soon:hover {
+            background: rgba(0, 229, 255, 0.22);
+        }
+
+        /* 3인 개발 부서 요약 스트립 */
+        .team-strip {
+            margin-top: 34px;
+            background: rgba(16, 19, 29, 0.88);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 18px 22px;
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+        }
+        @media (max-width: 720px) {
+            .team-strip { grid-template-columns: 1fr; }
+        }
+        .team-member {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 14px;
+        }
+        .team-member strong {
+            display: block;
+            font-size: 1rem;
+            color: var(--gold-light);
+            margin-bottom: 4px;
+        }
+        .team-member p {
+            font-size: 0.85rem;
+            color: var(--text-sub);
+            line-height: 1.5;
+        }
+
+        /* 하단 법적 고지 푸터 */
+        footer {
+            position: relative;
+            z-index: 2;
+            margin-top: auto;
+            background: rgba(6, 7, 11, 0.94);
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 24px 20px;
+            text-align: center;
+        }
+        .legal-box {
+            max-width: 960px;
+            margin: 0 auto;
+            color: #8391a7;
+            font-size: 0.82rem;
+            line-height: 1.7;
+            word-break: keep-all;
+        }
+        .legal-box strong {
+            color: #b7c3d6;
+        }
+
+        /* 황금 B 마크 클릭 시 열리는 모달 (설명 · 뉴스 · 법적 고지) */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.82);
+            backdrop-filter: blur(8px);
+            z-index: 100;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .modal-backdrop.open {
+            display: flex;
+        }
+        .modal-panel {
+            width: 100%;
+            max-width: 720px;
+            max-height: 86vh;
+            background: linear-gradient(180deg, #161924 0%, #0d1018 100%);
+            border: 2px solid var(--gold-mid);
+            border-radius: 20px;
+            box-shadow: 0 0 48px rgba(241, 196, 15, 0.25);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            animation: modalPop 0.2s ease-out;
+        }
+        @keyframes modalPop {
+            from { opacity: 0; transform: scale(0.95) translateY(8px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 22px;
+            border-bottom: 1px solid rgba(241, 196, 15, 0.22);
+            background: rgba(241, 196, 15, 0.06);
+        }
+        .modal-header h3 {
+            font-family: 'Georgia', serif;
+            font-size: 1.35rem;
+            color: var(--gold-light);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .modal-close {
+            background: transparent;
+            border: none;
+            color: #ff7675;
+            font-size: 1.6rem;
+            font-weight: bold;
+            cursor: pointer;
+            line-height: 1;
+        }
+        .modal-tabs {
+            display: flex;
+            gap: 8px;
+            padding: 12px 22px;
+            background: rgba(0, 0, 0, 0.25);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            flex-wrap: wrap;
+        }
+        .modal-tab {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: var(--text-sub);
+            padding: 8px 16px;
+            border-radius: 10px;
+            font-size: 0.92rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+        .modal-tab.active {
+            background: linear-gradient(135deg, #f39c12, #ffdf22);
+            color: #1a1004;
+            border-color: transparent;
+        }
+        .modal-body {
+            padding: 22px;
+            overflow-y: auto;
+            line-height: 1.75;
+            color: #dce3ee;
+            font-size: 0.95rem;
+            word-break: keep-all;
+        }
+        .tab-pane { display: none; }
+        .tab-pane.active { display: block; }
+
+        .info-card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 15px 17px;
+            margin-bottom: 14px;
+        }
+        .info-card h4 {
+            color: var(--gold-light);
+            margin-bottom: 6px;
+            font-size: 1.05rem;
+        }
+        .news-date {
+            display: inline-block;
+            font-size: 0.76rem;
+            font-weight: bold;
+            color: #00e5ff;
+            background: rgba(0, 229, 255, 0.12);
+            border: 1px solid rgba(0, 229, 255, 0.35);
+            padding: 2px 8px;
+            border-radius: 6px;
+            margin-bottom: 6px;
+        }
+        .legal-highlight {
+            background: rgba(231, 76, 60, 0.1);
+            border: 1.5px solid rgba(231, 76, 60, 0.45);
+            border-radius: 12px;
+            padding: 16px;
+            color: #f8d7da;
+        }
+
+        /* 입장 시 필수 법적 고지 게이트 */
+        body.gate-locked {
+            overflow: hidden;
+        }
+        .entry-gate {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: rgba(4, 5, 9, 0.94);
+            backdrop-filter: blur(14px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            transition: opacity 0.25s ease;
+        }
+        .entry-gate.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+        .entry-card {
+            width: 100%;
+            max-width: 580px;
+            max-height: 90vh;
+            background: linear-gradient(180deg, #171a26 0%, #0d1018 100%);
+            border: 2.5px solid var(--gold-mid);
+            border-radius: 20px;
+            box-shadow: 0 0 55px rgba(241, 196, 15, 0.28);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .entry-head {
+            padding: 18px 22px;
+            background: rgba(241, 196, 15, 0.1);
+            border-bottom: 1px solid rgba(241, 196, 15, 0.28);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .entry-head h2 {
+            font-size: 1.25rem;
+            color: var(--gold-light);
+        }
+        .entry-body {
+            padding: 20px 22px;
+            overflow-y: auto;
+            color: #dde4ef;
+            font-size: 0.94rem;
+            line-height: 1.72;
+            word-break: keep-all;
+        }
+        .entry-body ul {
+            margin: 12px 0 0 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+        .entry-foot {
+            padding: 16px 22px 20px;
+            background: rgba(0, 0, 0, 0.35);
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .entry-confirm-btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #f39c12, #ffdf22);
+            color: #1a1004;
+            font-size: 1.06rem;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #a36606;
+            transition: transform 0.15s, filter 0.15s;
+        }
+        .entry-confirm-btn:hover {
+            filter: brightness(1.07);
+            transform: translateY(-1px);
+        }
+        .entry-confirm-btn:active {
+            transform: translateY(2px);
+        }
+
+        /* 토스트 알림 */
+        #toast {
+            position: fixed;
+            bottom: 26px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: rgba(15, 18, 28, 0.96);
+            color: var(--gold-light);
+            border: 1.5px solid var(--gold-mid);
+            padding: 11px 22px;
+            border-radius: 999px;
+            font-weight: bold;
+            font-size: 0.92rem;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s, transform 0.25s;
+            z-index: 200;
+            box-shadow: 0 8px 26px rgba(0, 0, 0, 0.7);
+        }
+        #toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+</head>
+<body class="gate-locked">
+    <canvas id="bgCanvas"></canvas>
+
+    <!-- 시작 시 필수 법적 고지 팝업 -->
+    <div id="entryLegalGate" class="entry-gate" role="dialog" aria-modal="true" aria-labelledby="entryGateTitle">
+        <div class="entry-card">
+            <div class="entry-head">
+                <div class="gold-b-emblem" style="width:36px;height:36px;font-size:1.35rem;flex-shrink:0;"><span>B</span></div>
+                <h2 id="entryGateTitle">⚖️ Birds STUDIO 입장 전 법적 고지 안내</h2>
+            </div>
+            <div class="entry-body">
+                <p><strong>Birds STUDIO(팀 벌즈)</strong> 공식 게임 포털에 오신 것을 환영합니다. 사이트에 들어가기 전 아래 안내 사항을 확인해 주세요.</p>
+                <ul>
+                    <li><strong>허구 명칭 안내:</strong> ‘Birds’, ‘Birds STUDIO’, ‘팀 벌즈’ 및 부서 표기는 실제 등록된 법인·기업이 아닌 <strong>창작·취미 활동용 허구 명칭</strong>이며, 실존하는 어떠한 회사·기관·브랜드와도 관련이나 제휴 관계가 없습니다.</li>
+                    <li><strong>비영리 포털 목적:</strong> 본 사이트는 개인이 제작한 무료 웹 게임들을 한곳에 모아 편리하게 접속할 수 있도록 연결해 두는 <strong>비영리·비상업적 용도</strong>로만 운영됩니다.</li>
+                    <li><strong>AI 협업 표기:</strong> 개발자 목록의 ‘제미나이’, ‘클로드’는 제작 과정에서 활용한 AI 도구를 친근하게 표기한 것이며, 각 서비스 제공사의 공식 제품이나 공식 입장을 대변하지 않습니다.</li>
+                    <li><strong>이용 주의:</strong> 연결된 무료 게임 이용 시 실제 다른 사이트에서 사용하는 민감한 비밀번호나 개인정보를 입력하지 않도록 주의해 주세요.</li>
+                </ul>
+            </div>
+            <div class="entry-foot">
+                <button type="button" class="entry-confirm-btn" onclick="acceptEntryLegal()">
+                    ✅ 위 법적 고지를 확인했습니다 · 입장하기
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 상단 바: 왼쪽 위 황금 B 마크 -->
+    <header>
+        <button class="gold-b-btn" onclick="openBirdsMenu('about')" title="Birds Studio 설명 · 뉴스 · 안내 보기">
+            <div class="gold-b-emblem"><span>B</span></div>
+            <div class="gold-b-label">
+                <strong>Birds STUDIO</strong>
+                <small>클릭: 설명 · 뉴스 · 안내 ▾</small>
+            </div>
+        </button>
+
+        <nav class="header-quick">
+            <button class="nav-pill" onclick="openBirdsMenu('about')">📖 스튜디오 설명</button>
+            <button class="nav-pill" onclick="openBirdsMenu('news')">📰 최신 뉴스</button>
+            <button class="nav-pill" onclick="openBirdsMenu('legal')">⚖️ 안내 및 법적 고지</button>
+        </nav>
+    </header>
+
+    <!-- 중앙 게임 포털 -->
+    <main>
+        <section class="hero">
+            <div class="hero-badge">OFFICIAL WEB GAME PORTAL</div>
+            <h1>Birds STUDIO</h1>
+            <p>
+                팀 벌즈가 제작하는 웹 게임들을 한곳에서 빠르게 만나보세요.<br>
+                왼쪽 상단의 <strong style="color:#ffdf22;">황금 B 마크</strong>를 누르면 스튜디오 소개, 최신 소식 및 법적 고지를 확인할 수 있습니다.
+            </p>
+        </section>
+
+        <div class="section-head">
+            <h2>🎮 벌즈 게임 라인업</h2>
+            <span>브라우저에서 설치 없이 바로 플레이</span>
+        </div>
+
+        <section class="games-grid">
+            <!-- 게임 1: 렌 모래시계 FPS -->
+            <article class="game-card">
+                <div class="card-banner banner-fps">
+                    <span class="status-chip chip-live">● PLAY NOW</span>
+                    <div class="banner-icon">⏳</div>
+                    <div class="banner-sub">2D TACTICAL WEB FPS</div>
+                </div>
+                <div class="card-body">
+                    <div class="card-title-row">
+                        <h3 class="card-title">렌 모래시계 FPS</h3>
+                        <span class="card-genre">2D 슈팅 · 액션</span>
+                    </div>
+                    <p class="card-desc">
+                        70종 이상의 개성 넘치는 무기, 카타나 반사와 이동 심리전, 공식 랭크전, 보스 토벌전, 나만의 맵·무기 제작 스튜디오까지 모두 담긴 벌즈의 첫 번째 대표 웹 FPS 게임입니다.
+                    </p>
+                    <div class="tag-row">
+                        <span class="tag">🔫 77+ 무기 &amp; 스킨</span>
+                        <span class="tag">🏆 공식 랭크전</span>
+                        <span class="tag">🛠️ 맵·무기 메이커</span>
+                        <span class="tag">🎄 12/16 크리스마스 이벤트</span>
+                    </div>
+                    <div class="dev-credit">
+                        <strong>개발: 제미나이, 팀 벌즈 관리자</strong>
+                        <span class="role">담당 부서: FPS · 웹 게임 개발부</span>
+                    </div>
+                    <div class="url-preview">https://koccer95-oss.github.io/sand.birds/</div>
+                    <div class="card-actions">
+                        <a class="btn-play" href="https://koccer95-oss.github.io/sand.birds/" target="_blank" rel="noopener noreferrer">
+                            ▶ 지금 플레이하기
+                        </a>
+                        <button class="btn-copy" type="button" onclick="copyUrl('https://koccer95-oss.github.io/sand.birds/')">
+                            🔗 주소 복사
+                        </button>
+                    </div>
+                </div>
+            </article>
+
+            <!-- 게임 2: 렌:드리프트 레이싱 (정식 출시) -->
+            <article class="game-card upcoming">
+                <div class="card-banner banner-racing">
+                    <div class="banner-speedlines"></div>
+                    <span class="status-chip chip-live">● NEW · PLAY NOW</span>
+                    <div class="banner-icon">🏎️</div>
+                    <div class="banner-sub">3D DRIFT WEB RACING</div>
+                </div>
+                <div class="card-body">
+                    <div class="card-title-row">
+                        <h3 class="card-title">렌:드리프트 레이싱</h3>
+                        <span class="card-genre">3D 레이싱 · 드리프트</span>
+                    </div>
+                    <p class="card-desc">
+                        숲·금문교·노르테유 우주·남산·F1 서킷·부두·광산·런던 빅벤까지 11개 3D 트랙에서 카트라이더식 드리프트와 부스터를 즐기는 신작 3D 레이싱 게임입니다. 20인 대규모 레이스, 카트 커스터마이징, 라이선스 시험까지 브라우저에서 바로 플레이하세요!
+                    </p>
+                    <div class="tag-row">
+                        <span class="tag">🗺️ 11개 3D 트랙</span>
+                        <span class="tag">💨 드리프트 &amp; 20인 레이스</span>
+                        <span class="tag">🔧 카트 디자인 · 라이선스</span>
+                        <span class="tag">📱 PC · 모바일 완벽 지원</span>
+                    </div>
+                    <div class="dev-credit">
+                        <strong>개발: 클로드, 팀 벌즈 관리자</strong>
+                        <span class="role">담당 부서: 3D 레이싱 개발부</span>
+                    </div>
+                    <div class="url-preview">https://koccer95-oss.github.io/ren-birds/</div>
+                    <div class="card-actions">
+                        <a class="btn-play" style="background:linear-gradient(135deg, #00bcd4, #35e0ff); color:#04161f; box-shadow:0 4px 0 #0a6e82;" href="https://koccer95-oss.github.io/ren-birds/" target="_blank" rel="noopener noreferrer">
+                            ▶ 지금 플레이하기
+                        </a>
+                        <button class="btn-copy" type="button" onclick="copyUrl('https://koccer95-oss.github.io/ren-birds/')">
+                            🔗 주소 복사
+                        </button>
+                    </div>
+                </div>
+            </article>
+
+            <!-- 게임 3: 렌:세계의 지배자 v1.0 -->
+            <article class="game-card strategy">
+                <div class="card-banner banner-strategy">
+                    <span class="status-chip chip-live">● NEW · PLAY NOW</span>
+                    <div class="banner-icon">🌍</div>
+                    <div class="banner-sub">GRAND PIXEL STRATEGY</div>
+                </div>
+                <div class="card-body">
+                    <div class="card-title-row">
+                        <h3 class="card-title">렌:세계의 지배자</h3>
+                        <span class="card-genre">세계 정복 · 대전략</span>
+                    </div>
+                    <p class="card-desc">
+                        100개국이 펼쳐진 초대형 픽셀 세계 지도에서 원하는 나라를 선택해 세계를 통일하는 대전략 시뮬레이션입니다. 2026 현대 모드와 1500년 역사·식민지 모드, 관전(신) 모드, 육·해·공 전력과 지형 전술, 민족 2세대 동화·행복도·난민·무역·국제기구까지 모두 즐겨보세요!
+                    </p>
+                    <div class="tag-row">
+                        <span class="tag">🗺️ 100개국 픽셀 지구</span>
+                        <span class="tag">⛵ 1500 역사 · 2026 현대</span>
+                        <span class="tag">👁️ 관전(신) 모드</span>
+                        <span class="tag">🏛️ 외교·무역·국제기구</span>
+                    </div>
+                    <div class="dev-credit">
+                        <strong>개발: 제미나이, 팀 벌즈 관리자</strong>
+                        <span class="role">담당 부서: FPS · 대전략 웹 게임 개발부</span>
+                    </div>
+                    <div class="url-preview">https://koccer95-oss.github.io/world.birds/</div>
+                    <div class="card-actions">
+                        <a class="btn-play" style="background:linear-gradient(135deg, #2ecc71, #38bdf8); color:#04161f; box-shadow:0 4px 0 #0d7a5f;" href="https://koccer95-oss.github.io/world.birds/" target="_blank" rel="noopener noreferrer">
+                            ▶ 지금 플레이하기
+                        </a>
+                        <button class="btn-copy" type="button" onclick="copyUrl('https://koccer95-oss.github.io/world.birds/')">
+                            🔗 주소 복사
+                        </button>
+                    </div>
+                </div>
+            </article>
+        </section>
+
+        <!-- 팀 벌즈 3인 협업 구성 안내 -->
+        <section class="team-strip" aria-label="팀 벌즈 협업 구성">
+            <div class="team-member">
+                <strong>👑 팀 벌즈 관리자</strong>
+                <p>전체 기획 · 디렉팅 · 밸런스 설계 및 공식 게임 포털 총괄 운영</p>
+            </div>
+            <div class="team-member">
+                <strong>✨ 제미나이 (FPS · 전략 부서)</strong>
+                <p>렌 모래시계 FPS · 렌:세계의 지배자 공동 개발 및 공식 웹사이트 제작</p>
+            </div>
+            <div class="team-member">
+                <strong>🏎️ 클로드 (레이싱 부서)</strong>
+                <p>팀 벌즈 레이싱 부서 파트너 · 렌:드리프트 레이싱 3D 웹 게임 공동 개발 담당</p>
+            </div>
+        </section>
+    </main>
+
+    <!-- 하단 법적 안전 고지 -->
+    <footer>
+        <div class="legal-box">
+            <strong>[면책 및 안내 고지]</strong>
+            본 사이트에 표기된 <strong>‘Birds’, ‘Birds STUDIO’, ‘팀 벌즈’</strong>는 실제 등록된 법인·기업·사업자가 아닌 <strong>창작 및 취미 활동용 허구 명칭</strong>이며, 실존하는 어떠한 회사·기관·브랜드와도 관련이나 제휴 관계가 없습니다.
+            본 웹사이트는 개인이 제작한 무료 웹 게임들을 한곳에 모아 편리하게 접속할 수 있도록 연결해 두기 위한 <strong>비영리 포털 용도</strong>로만 운영됩니다.
+        </div>
+    </footer>
+
+    <!-- 황금 B 마크 클릭 시 열리는 통합 정보 모달 -->
+    <div id="birdsModal" class="modal-backdrop" onclick="if(event.target === this) closeBirdsMenu()">
+        <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modalHeading">
+            <div class="modal-header">
+                <h3 id="modalHeading">
+                    <span style="display:inline-flex;width:30px;height:30px;border-radius:8px;border:1.5px solid #f1c40f;align-items:center;justify-content:center;color:#ffdf22;background:#1a1308;">B</span>
+                    Birds STUDIO 공식 안내
+                </h3>
+                <button class="modal-close" onclick="closeBirdsMenu()" aria-label="닫기">✖</button>
+            </div>
+
+            <div class="modal-tabs">
+                <button class="modal-tab active" data-tab="about" onclick="switchModalTab('about')">📖 설명</button>
+                <button class="modal-tab" data-tab="news" onclick="switchModalTab('news')">📰 뉴스</button>
+                <button class="modal-tab" data-tab="legal" onclick="switchModalTab('legal')">⚖️ 법적 고지</button>
+            </div>
+
+            <div class="modal-body">
+                <!-- 탭 1: 설명 -->
+                <div id="pane-about" class="tab-pane active">
+                    <div class="info-card">
+                        <h4>🌟 팀 벌즈 (Birds STUDIO) 소개</h4>
+                        <p>
+                            팀 벌즈는 누구나 웹 브라우저만으로 가볍고 재밌게 즐길 수 있는 무료 웹 게임을 만드는 창작 프로젝트 팀입니다.
+                            <strong>팀 벌즈 관리자</strong>를 중심으로 <strong>제미나이(FPS · 전략 부서)</strong>와 <strong>클로드(레이싱 부서)</strong> 셋이 함께 힘을 합쳐 다양한 장르의 웹 게임을 선보이고 있습니다!
+                        </p>
+                    </div>
+                    <div class="info-card">
+                        <h4>📂 현재 프로젝트 현황</h4>
+                        <p>
+                            • <strong>렌 모래시계 FPS</strong> — 서비스 중 (개발: 제미나이, 팀 벌즈 관리자)<br>
+                            • <strong>렌:드리프트 레이싱</strong> — 서비스 중 (개발: 클로드, 팀 벌즈 관리자)<br>
+                            • <strong>렌:세계의 지배자 v1.0</strong> — 정식 출시! (개발: 제미나이, 팀 벌즈 관리자)
+                        </p>
+                    </div>
+                    <div class="legal-highlight">
+                        <strong>※ 꼭 확인해 주세요:</strong><br>
+                        ‘Birds STUDIO / 팀 벌즈’는 실제 회사가 아닌 <strong>허구의 팀 명칭</strong>이며, 실존하는 어떤 기업·단체와도 일절 관계가 없습니다. 오직 직접 만든 웹 게임들을 한곳에 깔끔하게 묶어두기 위한 비상업적 취미 포털입니다.
+                    </div>
+                </div>
+
+                <!-- 탭 2: 뉴스 -->
+                <div id="pane-news" class="tab-pane">
+                    <div class="info-card">
+                        <span class="news-date">2026.12.17 · NEW OPEN!</span>
+                        <h4>🌍 신작 [렌:세계의 지배자 v1.0] 정식 출시!</h4>
+                        <p>
+                            100개국 초대형 픽셀 세계 지도에서 펼치는 대전략 시뮬레이션 <strong>렌:세계의 지배자</strong>가 오픈했습니다!
+                            2026 현대 모드, 1500년 역사·식민지 모드, 관전(신) 모드, 육·해·공 전력과 지형 전술, 민족 2세대 동화 및 국제기구 외교를 브라우저에서 바로 즐겨보세요.
+                        </p>
+                    </div>
+                    <div class="info-card">
+                        <span class="news-date">2026.12.16</span>
+                        <h4>🎄 렌 모래시계 FPS 크리스마스 대축제 업데이트!</h4>
+                        <p>
+                            신규 맵 <strong>산타 선물공장</strong>, 기간 한정 눈싸움 난투, <strong>고드름 투척기</strong>, 크리스마스 상점·출석 및 대규모 밸런스 패치가 적용되었습니다.
+                        </p>
+                    </div>
+                    <div class="info-card">
+                        <span class="news-date">2026.12.15</span>
+                        <h4>🏎️ 신작 [렌:드리프트 레이싱] 정식 오픈!</h4>
+                        <p>
+                            클로드(레이싱 부서)와 함께 제작한 11개 3D 트랙·20인 레이스 드리프트 게임이 정식 출시되었습니다.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 탭 3: 법적 고지 -->
+                <div id="pane-legal" class="tab-pane">
+                    <div class="legal-highlight" style="margin-bottom:14px;">
+                        <h4 style="color:#ff8a80; margin-bottom:8px;">⚖️ 허구 명칭 및 비영리 포털 고지</h4>
+                        <p>
+                            1. 본 사이트에서 사용하는 <strong>‘Birds’, ‘Birds STUDIO’, ‘팀 벌즈’</strong> 및 부서 명칭은 게임 프로젝트를 묶어 관리하기 위해 임의로 지은 <strong>허구의 명칭</strong>이며, 법인·사업자 등록이 된 실제 회사가 아닙니다.<br><br>
+                            2. 본 사이트는 실존하는 어떠한 기업, 게임사, 상표권자 또는 AI 서비스 제공사와도 공식적인 제휴·후원·소속 관계가 없습니다.<br><br>
+                            3. 본 사이트에 연결된 모든 게임은 수익 창출이나 결제를 요구하지 않는 <strong>순수 취미·학습 목적의 무료 웹 프로젝트</strong>입니다.<br><br>
+                            4. 사이트에 표기된 ‘제미나이’, ‘클로드’는 개발 과정에서 협업 도구로 활용된 AI 어시스턴트를 친근하게 표기한 것이며, 각 서비스 제공사의 공식 제품이나 공식 입장을 대변하지 않습니다.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast">알림</div>
+
+    <script>
+        // 시작 법적 고지 확인 후 입장
+        function acceptEntryLegal() {
+            const gate = document.getElementById('entryLegalGate');
+            if (!gate) return;
+            gate.classList.add('hidden');
+            document.body.classList.remove('gate-locked');
+            setTimeout(() => { gate.style.display = 'none'; }, 260);
+        }
+
+        // 모달 열기 / 닫기 / 탭 전환
+        function openBirdsMenu(tabName) {
+            const modal = document.getElementById('birdsModal');
+            modal.classList.add('open');
+            switchModalTab(tabName || 'about');
+        }
+
+        function closeBirdsMenu() {
+            document.getElementById('birdsModal').classList.remove('open');
+        }
+
+        function switchModalTab(tabName) {
+            document.querySelectorAll('.modal-tab').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.tab === tabName);
+            });
+            document.querySelectorAll('.tab-pane').forEach(pane => {
+                pane.classList.toggle('active', pane.id === 'pane-' + tabName);
+            });
+        }
+
+        // ESC 키로 모달 닫기
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeBirdsMenu();
+        });
+
+        // 주소 복사 & 토스트
+        let toastTimer = null;
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+        }
+
+        function copyUrl(url) {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(url)
+                    .then(() => showToast('📋 게임 주소가 복사되었습니다!'))
+                    .catch(() => fallbackCopy(url));
+            } else {
+                fallbackCopy(url);
+            }
+        }
+
+        function fallbackCopy(text) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            ta.remove();
+            showToast('📋 게임 주소가 복사되었습니다!');
+        }
+
+        // 은은한 금빛 부유 파티클 배경
+        const cvs = document.getElementById('bgCanvas');
+        const ctx = cvs.getContext('2d');
+        let stars = [];
+
+        function resizeCanvas() {
+            cvs.width = window.innerWidth;
+            cvs.height = window.innerHeight;
+            stars = Array.from({ length: 42 }, () => ({
+                x: Math.random() * cvs.width,
+                y: Math.random() * cvs.height,
+                r: 0.8 + Math.random() * 1.9,
+                vy: -(0.12 + Math.random() * 0.28),
+                vx: (Math.random() - 0.5) * 0.18,
+                alpha: 0.18 + Math.random() * 0.45,
+                gold: Math.random() > 0.25
+            }));
+        }
+
+        function animateBg() {
+            ctx.clearRect(0, 0, cvs.width, cvs.height);
+            stars.forEach(s => {
+                s.x += s.vx;
+                s.y += s.vy;
+                if (s.y < -10) { s.y = cvs.height + 10; s.x = Math.random() * cvs.width; }
+                if (s.x < -10) s.x = cvs.width + 10;
+                if (s.x > cvs.width + 10) s.x = -10;
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                ctx.fillStyle = s.gold
+                    ? `rgba(241, 196, 15, ${s.alpha})`
+                    : `rgba(0, 229, 255, ${s.alpha * 0.8})`;
+                ctx.fill();
+            });
+            requestAnimationFrame(animateBg);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+        animateBg();
+    </script>
+</body>
+</html>
