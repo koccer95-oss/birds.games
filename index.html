@@ -213,7 +213,7 @@
         /* 중앙 게임 카드 그리드 */
         .games-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+            grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 24px;
         }
         @media (max-width: 820px) {
@@ -284,6 +284,31 @@
         }
         .strategy .dev-credit {
             border-left-color: #2ecc71;
+        }
+        .game-card.horror {
+            border-color: rgba(239, 68, 68, 0.48);
+        }
+        .game-card.horror:hover {
+            border-color: #ef4444;
+            box-shadow: 0 20px 48px rgba(239, 68, 68, 0.24);
+        }
+        .banner-horror {
+            background: radial-gradient(circle at 50% 32%, #4c0d16 0%, #1a0912 54%, #06070c 100%);
+            border-bottom: 1px solid rgba(239, 68, 68, 0.35);
+        }
+        .banner-horror .banner-icon {
+            filter: drop-shadow(0 0 18px rgba(250, 204, 21, 0.6));
+        }
+        .horror .card-genre {
+            color: #ff7675;
+        }
+        .horror .dev-credit {
+            border-left-color: #ef4444;
+        }
+        .chip-horror {
+            background: rgba(239, 68, 68, 0.22);
+            border: 1px solid #ef4444;
+            color: #fca5a5;
         }
         .banner-speedlines {
             position: absolute;
@@ -944,17 +969,54 @@
                     </div>
                 </div>
             </article>
+
+            <article class="game-card horror">
+                <div class="card-banner banner-horror">
+                    <span class="status-chip chip-horror">● FIRST STORY HORROR · NEW</span>
+                    <div class="banner-icon">🔦</div>
+                    <div class="banner-sub">3D STORY HORROR &amp; SURVIVAL</div>
+                </div>
+                <div class="card-body">
+                    <div class="card-title-row">
+                        <h3 class="card-title">렌: 뒷산의 밤</h3>
+                        <span class="card-genre">3D 스토리 공포 · 생존</span>
+                    </div>
+                    <p class="card-desc">
+                        <strong>Birds 게임 중 최초의 3D 스토리 공포 게임!</strong> 폭우가 쏟아지는 한밤중, 필통을 찾으러 학교에 돌아온 주인공이 3층 교장실의 의뢰를 받아 동네 뒷산과 4종 괴물(어둠귀·백면·우귀·작귀)에 맞섭니다. 기괴한 귀가 골목과 가위눌림, 학교 정전 사태 탈출, 1급 비상사태 이후 친구 민우와 함께하는 7일 시내 생존까지 장편 스토리와 저장·불러오기를 브라우저에서 바로 체험하세요!
+                    </p>
+                    <div class="tag-row">
+                        <span class="tag">🔦 Birds 최초 스토리 공포</span>
+                        <span class="tag">👻 4종 괴물 &amp; 정전 탈출</span>
+                        <span class="tag">🏙️ 민우와 7일 시내 생존</span>
+                        <span class="tag">💾 저장 · 리얼 그림자</span>
+                    </div>
+                    <div class="dev-credit">
+                        <strong>개발: 제미나이, 팀 벌즈 관리자</strong>
+                        <span class="role">담당 부서: FPS · 전략 · 스토리 공포 개발부</span>
+                    </div>
+                    <div class="url-preview">https://koccer95-oss.github.io/night.birds/</div>
+                    <div class="card-actions">
+                        <a class="btn-play" style="background:linear-gradient(135deg, #b91c1c, #ef4444); color:#fff; box-shadow:0 4px 0 #7f1d1d;" href="https://koccer95-oss.github.io/night.birds/" target="_blank" rel="noopener noreferrer">
+                            ▶ 지금 플레이하기
+                        </a>
+                        <button class="btn-copy" type="button" onclick="copyUrl('https://koccer95-oss.github.io/night.birds/')">
+                            🔗 주소 복사
+                        </button>
+                    </div>
+                </div>
+            </article>
         </section>
 
         <!-- 팀 벌즈 3인 협업 구성 안내 -->
         <section class="team-strip" aria-label="팀 벌즈 협업 구성">
+            
             <div class="team-member">
                 <strong>👑 팀 벌즈 관리자</strong>
                 <p>전체 기획 · 디렉팅 · 밸런스 설계 및 공식 게임 포털 총괄 운영</p>
             </div>
             <div class="team-member">
-                <strong>✨ 제미나이 (FPS · 전략 부서)</strong>
-                <p>렌 모래시계 FPS · 렌:세계의 지배자 공동 개발 및 공식 웹사이트 제작</p>
+                <strong>✨ 제미나이 (FPS · 전략 · 공포 부서)</strong>
+                <p>렌 모래시계 FPS · 렌:세계의 지배자 · 렌: 뒷산의 밤 공동 개발 및 공식 웹사이트 제작</p>
             </div>
             <div class="team-member">
                 <strong>🏎️ 클로드 (레이싱 부서)</strong>
@@ -1002,9 +1064,10 @@
                     <div class="info-card">
                         <h4>📂 현재 프로젝트 현황</h4>
                         <p>
-                            • <strong>렌 모래시계 FPS</strong> — 서비스 중 (개발: 제미나이, 팀 벌즈 관리자)<br>
-                            • <strong>렌:드리프트 레이싱</strong> — 서비스 중 (개발: 클로드, 팀 벌즈 관리자)<br>
-                            • <strong>렌:세계의 지배자 v1.0</strong> — 정식 출시! (개발: 제미나이, 팀 벌즈 관리자)
+- <strong>렌 모래시계 FPS</strong> — 서비스 중 (개발: 제미나이, 팀 벌즈 관리자)<br>
+- <strong>렌:드리프트 레이싱</strong> — 서비스 중 (개발: 클로드, 팀 벌즈 관리자)<br>
+- <strong>렌:세계의 지배자 v1.0</strong> — 서비스 중 (개발: 제미나이, 팀 벌즈 관리자)<br>
+- <strong>렌: 뒷산의 밤</strong> — 정식 출시! Birds 최초 3D 스토리 공포 게임 (개발: 제미나이, 팀 벌즈 관리자)
                         </p>
                     </div>
                     <div class="legal-highlight">
@@ -1015,6 +1078,14 @@
 
                 <!-- 탭 2: 뉴스 -->
                 <div id="pane-news" class="tab-pane">
+                    <div class="info-card">
+                        <span class="news-date" style="color:#fca5a5;background:rgba(239,68,68,0.16);border-color:rgba(239,68,68,0.45);">2026.12.19 · NEW HORROR!</span>
+                        <h4>🔦 Birds 최초의 스토리 공포 게임 [렌: 뒷산의 밤] 정식 출시!</h4>
+                        <p>
+                            팀 벌즈가 처음 선보이는 <strong>3D 스토리 공포 · 생존 게임</strong>이 정식 오픈했습니다!
+                            비 오는 한밤의 3층 학교와 뒷산 4종 괴물(어둠귀·백면·우귀·작귀) 탐사부터, 밤 골목 이상 현상·가위눌림·학교 정전 탈출, 1급 비상사태 이후 친구 민우와 함께하는 <strong>7일 시내 생존</strong>까지 저장/불러오기와 리얼 그림자로 즐길 수 있습니다.
+                        </p>
+                    </div>
                     <div class="info-card">
                         <span class="news-date">2026.12.18 · UPDATE!</span>
                         <h4>☢️ [렌:세계의 지배자 v1.0] 125개국 · 해전/항모/핵미사일 · 저장 기능 완성!</h4>
